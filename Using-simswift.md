@@ -1,9 +1,9 @@
 ## Overview
-_simswift_ is a rUNSWift build target which allows for the simulation of rUNSWift on a Linux PC. This is **not** a detailed explanation of simswift. Rather, this is a crash course in getting simswift up and running on [Ubuntu 14.04.5 LTS 64-bit](http://releases.ubuntu.com/releases/trusty/ubuntu-14.04.5-desktop-amd64.iso). This tutorial assumes that you have read [Collette's (2017) thesis](https://github.com/UNSWComputing/rUNSWift/blob/13fcf822d846cb73a2f99a39ba8c28f850d1f494/docs/Collette-Using_3D_Simulation_to_Develop_Robot_Code/Collette-Using_3D_Simulation_to_Develop_Robot_Code.pdf), which gives a detailed overview of simswift.
+_simswift_ is a rUNSWift build target which allows for the simulation of rUNSWift on a Linux PC. This is **not** a detailed explanation of simswift. Rather, this is a crash course in getting simswift up and running on [Ubuntu 14.04.5 LTS 64-bit](http://releases.ubuntu.com/releases/trusty/ubuntu-14.04.5-desktop-amd64.iso). This tutorial assumes that you have read [Collette's (2017) thesis](../blob/master/docs/Collette-Using_3D_Simulation_to_Develop_Robot_Code/Collette-Using_3D_Simulation_to_Develop_Robot_Code.pdf), which gives a detailed overview of simswift.
 
 ## Getting started
 1. Install [Ubuntu 14.04.5 LTS 64-bit](http://releases.ubuntu.com/releases/trusty/ubuntu-14.04.5-desktop-amd64.iso). At the time of writing, this is the rUNSWift supported distribution of Ubuntu. If, at the time of reading, this is different, you may try using a more recent version (at your own risk).
-2. Follow the instructions in [Getting Started](https://github.com/UNSWComputing/rUNSWift/wiki/Getting-Started) to setup rUNSWift on the distribution.
+2. Follow the instructions in [[Getting Started]] to setup rUNSWift on the distribution.
 3. In your rUNSWift directory, run the 'sim_setup' command (located in `${RUNSWIFT_CHECKOUT_DIR}/bin/sim_setup.sh`). If the script fails, debug accordingly.
 
 ## Simulation requirements
@@ -47,4 +47,4 @@ simswift also has offnao support. Each time a simswift instance is started, it w
 simswift is ideal for developing non-environment facing code such as behaviours and localisation. Until the Motion simulation can be improved, avoid Motion development. As there are no cameras, avoid Vision development. You should always finely-tune your simulator behaviours on a physical robot.
 
 ## Future work ##
-[Collette's (2017) thesis](https://github.com/UNSWComputing/rUNSWift/blob/13fcf822d846cb73a2f99a39ba8c28f850d1f494/docs/Collette-Using_3D_Simulation_to_Develop_Robot_Code/Collette-Using_3D_Simulation_to_Develop_Robot_Code.pdf) details suggested future work for simswift, including both development work and possible research projects.
+[Collette's (2017) thesis](../blob/master/docs/Collette-Using_3D_Simulation_to_Develop_Robot_Code/Collette-Using_3D_Simulation_to_Develop_Robot_Code.pdf) details suggested future work for simswift, including both development work and possible research projects.
