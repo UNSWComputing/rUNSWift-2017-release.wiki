@@ -16,7 +16,7 @@
 * [Walk Preprocessor](#wiki-walk-preprocessor)
   * [Motion Lineup](#wiki-motion-lineup)
   * [Turn Dribble](#wiki-turn-dribble)
-* [[Safety Skill]]
+* [[SafetySkill]]
 
 ## Literature 
 
