@@ -23,12 +23,12 @@
 [[ Whistle Detection ]]
 
 [[Debugging on the Nao with GDB Server]]
- 
+
 ### About the robots
 
 [[ Button Presses for Nao ]]
 
-[[ Flashing ]] 
+[[ Flashing a Nao ]]
 
 [[ Setting up a brand new robot ]]
 

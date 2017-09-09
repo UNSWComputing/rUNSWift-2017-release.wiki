@@ -110,7 +110,7 @@ If you have followed the above steps without any issues then go you should be ab
 
 You may find [[Networking]] and [[Passwords]] useful here.
 
-Make sure the robot you are syncing with has been set up - check [[Robot Statuses]]. If the robot has not been set up, [flash the robot](https://github.com/UNSWComputing/rUNSWift-2016-release/wiki/Flashing). If you are syncing with Tank:
+Make sure the robot you are syncing with has been set up - check [[Robot Statuses]]. If the robot has not been set up, see [[Flashing a Nao]]. If you are syncing with Tank:
 
     nao_sync <args> tank
 
