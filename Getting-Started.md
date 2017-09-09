@@ -60,7 +60,7 @@ Before you begin you need to have a few dependencies installed namely: cmake and
 
 Get our repository and run the build script by copy and pasting the following:
 
-    git clone git@github.com:UNSWComputing/rUNSWift.git rUNSWift
+    git clone git@github.com:UNSWComputing/rUNSWift-2017-release.git rUNSWift
     cd rUNSWift
     bin/build_setup.sh
 
