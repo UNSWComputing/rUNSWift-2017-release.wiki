@@ -33,7 +33,7 @@ Stability Control with Ankle-Roll Activation](http://cgi.cse.unsw.edu.au/~robocu
 
 ## Naosim
 
-Naosim is a simulator developed by Bernhard Hengst that presents a physically accurate model of nao in a simulated environment. The physics of both the nao and this environment can be interacted with for purposes of testing and observation. Installation instructions can be found [here](https://github.com/UNSWComputing/rUNSWift/wiki/Naosim-installation).
+Naosim is a simulator developed by Bernhard Hengst that presents a physically accurate model of nao in a simulated environment. The physics of both the nao and this environment can be interacted with for purposes of testing and observation. Installation instructions can be found at [[Naosim installation]].
 
 ## Overview
 
