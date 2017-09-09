@@ -1,11 +1,18 @@
+# Setting up in a Virtual Machine
+To setup rUNSWift on a VM, you may use the provided VM image on the rUNSWift server. If you would like to setup your own VM, see the instructions under [Manual Setup](#manual-setup).
+
+# Manual Setup
 ## Setting up your OS
 
-The OS that currently works without any problems or further changes is **[Ubuntu 14.04.1 LTS 64-bit](http://old-releases.ubuntu.com/releases/trusty/ubuntu-14.04.1-desktop-amd64.iso)** (the long-term release one). Use anything else at your own risk!
+The OS that currently works without any problems or further changes is **[Ubuntu 14.04.2 LTS 64-bit](http://old-releases.ubuntu.com/releases/trusty/ubuntu-14.04.2-desktop-amd64.iso)** (the long-term release one). Use anything else at your own risk!
 
-Note: [14.04.2 LTS](http://old-releases.ubuntu.com/releases/trusty/ubuntu-14.04.2-desktop-amd64.iso) works, 14.04.03 makes offnao segfault, and 14.04.04 has this issue.
+It is also possible to run setup rUNSWift on newer versions of Ubuntu, specifically Ubuntu 16.04. However, please be aware that this is rather untested, and features of offnao (our support tool) may break. If you wish to do so anyway, **please first follow all the setup instructions below**, then check out [Patching Offnao for newer Ubuntu versions](#patching-offnao-for-newer-ubuntu-versions).
 
-You can run the OS natively on its own partition, or in a VM, it is recommended to have at least a 30Gb partition.
-On Windows, good VM's are VMWare (which CSE students get for [free](http://taggi.cse.unsw.edu.au/FAQ/VMware_Academic_Program/)) and VirtualBox.
+You can run the OS natively on its own partition, or in a VM, it is recommended to have at least a 30Gb partition and to allocate at least 3GB RAM otherwise `bin/build_setup.sh` will not work.
+
+On Windows, good VM's are VMWare (which CSE students get for [free](http://taggi.cse.unsw.edu.au/FAQ/VMware_Academic_Program/)) and VirtualBox. On Mac OSX, VMWare Fusion is good (also [free](http://taggi.cse.unsw.edu.au/FAQ/VMware_Academic_Program/)).
+
+Make sure you defer installing updates during and after your OS setup.
 
 ### Initial packages
 If you are installing a brand new machine, then you should need to install:
@@ -25,15 +32,13 @@ Quick commands:
     sudo apt-get purge libreoffice*
     sudo apt-get autoremove
 
-**Warning:** DO NOT run `sudo apt-get upgrade/update`. This will change the Ubuntu version beyond 14.04.01/02.
 
-
-## Setting up a github account
- * Create yourself a github account: https://github.com/signup/free
- * Install your ssh public key into your github account at https://github.com/account/ssh.
+## Setting up a GitHub account
+ * [Create yourself a GitHub account](https://github.com/signup/free)
+ * [Install your ssh public key into your GitHub account](https://github.com/account/ssh)
 
     Note: If you don't have one you can make one by running: "ssh-keygen -t rsa" (without ") The key will be placed in ~/.ssh/id_rsa.pub
- * Set up your git settings to correspond to your github account
+ * Set up your git settings to correspond to your GitHub account
 
     git config --global user.name "Firstname Lastname"
 
@@ -55,7 +60,7 @@ Before you begin you need to have a few dependencies installed namely: cmake and
 
 Get our repository and run the build script by copy and pasting the following:
 
-    git clone git@github.com:UNSWComputing/rUNSWift-2016-release.git rUNSWift
+    git clone git@github.com:UNSWComputing/rUNSWift.git rUNSWift
     cd rUNSWift
     bin/build_setup.sh
 
@@ -71,21 +76,29 @@ This can take a long time, maybe half an hour, so now is a good time to go do so
 
 Once this is finished, **close all open terminals**. The build setup creates some environment variables, which need to be loaded before you can run any of the runswift code (such as offnao).
 
+## Patching Offnao for newer Ubuntu versions
+If you are running Ubuntu 16.04, then it is possible to patch offnao to run on these environments.
 
-## Setting up an Eclipse IDE Project
-You can edit the code from Eclipse CDT. The benefit is it is easier to navigate around the code and you get pre-compiled error warnings as you write the code. The steps are:
- * Download and install Eclipse CDT [here](http://www.eclipse.org/downloads/download.php?file=/technology/epp/downloads/release/kepler/SR2/eclipse-cpp-kepler-SR2-linux-gtk-x86_64.tar.gz).
-  * Altneratively, Eclipse CDT can be installed through apt using the package _eclipse-cdt_
- * Run eclipse CDT.
- * Choose File - Import - C/C++ Existing Code as Makefile Project - Select Linux GCC as Toolchain - Choose the runswift code project path
- * Done!
+You must have first followed the instructions for [Manual Setup](#manual-setup) above.
 
-## Alternatives (CLion and Sublime)
+You will need to download a patch from the runswift server.
+Quick command - (assuming your working directory is the runswift root directory):
+```sh
+mv /ctc/sysroot_legacy/usr/lib/libGL.so.1 /ctc/sysroot_legacy/usr/lib/libGL.so.1.backup
+wget runswift.cse.unsw.edu.au/libGL.so.1 --directory-prefix=/ctc/sysroot_legacy/usr/lib/libGL.so.1
+```
+Offnao should now be able to run. If you've questions or trouble getting this to work, please contact Gary.
 
-If you are having trouble with Eclipse due to not having enough RAM/getting errors about not having enough Heap space, there are alternatives.
+# Post Setup
+## Pulling the latest code.
+If you've used the VM to setup, your code will be behind the latest commit in master. You should rectify this by using `git pull`. Make sure you've followed the instructions in [Setting up a GitHub account](#setting-up-a-github-account) first. You will also wish to rebuild - cd to `build-release`, and type `make -jx`, where x is the number of threads available on your machine/vm (usually 4).
+
+## Editors
+You will want to install a text editor to work on the code. An IDE will be useful in this case as the codebase is quite large, and IDE's make it easier to work in these environments.
 * CLion is free for university students if you sign up for a free [JetBrains](https://www.jetbrains.com/student/) account.
 * [Atom](https://atom.io/) is particularly hackable, e.g. install it then type ``atom .`` in any folder 👍
 * Sublime is also another great free text editor you can check out.
+* Visual Studio Code is a surprisingly great editor. With some small [configuration](https://code.visualstudio.com/docs/languages/cpp), you can get IntelliSense (autocomplete and more) to work across the entire codebase. It's also easy to build from inside the editor. One useful feature is the ability to jump to class / struct / function definitions.
 
 ## Final Steps
 
@@ -125,3 +138,51 @@ So basically, from now on your build process will be something like:
  1. nao_sync -rad tank
  1. Launch the robot through button presses
  1. (Depending on what you're doing) Connect to the robot via [[Offnao]] and track its progress
+
+Or:
+
+    nao_build -j8 && nao_sync -rad odin.local && ssh nao@odin.local
+
+    # Then type one of the following commands:
+    # Start runswift - alternative to button presses
+    runswift
+
+    # Then connect in OffNao
+
+
+## Bonus: Nao command line workflows reference
+
+Legend
+* Items with a `PC$` prefix should be done on your local machine
+* Items with a `nao$` prefix should be run at a terminal on the Nao robot.
+
+```
+    # Create a relwithdebinfo build on PC + Nao
+    PC$ nao_build_gdb
+    PC$ nao_sync_gdb
+    PC$ ssh nao@odin.local
+    nao$ runswift_gdb
+
+    # Start runswift, force choosing player 5 and run the Striker.py behaviour
+    nao$ runswift -n5 -s Striker
+
+    # Restart libagent
+    nao$ nao restart
+
+    # Start libagent with debugging output printed to the console
+    nao$ nao stop
+    nao$ naoqi -d
+```
+
+
+## Optional setup
+
+The image, and Ubuntu by default, is configured to use the Bash shell. Zsh, an alternative shell, may be useful when combined with the oh-my-zsh plugin, which allows the terminal to display branch information about the rUNSWift folder.
+
+Get an offline copy of this wiki on your local machine:
+
+    git clone git@github.com:UNSWComputing/rUNSWift.wiki.git
+
+## Ready to share code
+
+Great! Please see [CONTRIBUTING](../blob/master/CONTRIBUTING.markdown)

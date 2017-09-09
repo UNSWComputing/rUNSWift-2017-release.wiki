@@ -2,7 +2,7 @@
 * Load 'runswift' on the bot by pressing the chest button 3 times (it will announce that 'runswift' is loaded)
 * Run offnao in terminal (./\<build directory\>/utils/offnao/offnao)
    * First type make, if no ./offnao
-* File > Connect to Nao (type name.local, e.g. yoshi.local)
+* File > Connect to Nao (e.g. "chewie")
 * Press Enter to connect
 * Hit the record button, View the Logs tab, etc
 

@@ -19,8 +19,7 @@ libagent uses the chest-button to communicate its state (along with speech). It 
 |2		 |Yes|Make head limp or stiff|
 |3		 |No|Start or Stop runswift|
 |3		 |Yes|Restart (or at least stop) naoqi|
-|4		 |No|Fix networking|
-|4		 |Yes|Flash chestboard|
+|4		 |(Ignored)|Restart WiFi|
 |hold		 |No|Shut down|
 |hold		 |Yes|Flash various boards, then reboot|
 

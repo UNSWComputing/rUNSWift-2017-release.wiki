@@ -1,29 +1,30 @@
 ## Summary
 
-* [Infrastructure] (#wiki-infrastructure)
- * [Fovea] (#wiki-fovea)
- * [Colour Histograms] (#wiki-colour-histograms)
-* [Modules] (#wiki-modules)
- * [Field Edge Detection] (#wiki-field-edge-detection)
- * [Goal Detection] (#wiki-goal-detection)
- * [Robot Detection] (#wiki-robot-detection)
- * [Ball Detection] (#wiki-ball-detection)
- * [Field Feature Detection] (#wiki-field-feature-detection)
- * [Foot Detection and Avoidance] (#wiki-foot-detection-and-avoidance)
+**Vision underwent major restructuring at the beginning of 2017. This page is still being updated to account for the changes.**
+
+* [Infrastructure](#wiki-infrastructure)
+ * [Colour Calibration](#wiki-colour-calibration)
+* [Modules](#wiki-modules)
+ * [Field Edge Detection](#wiki-field-edge-detection)
+ * [Goal Detection](#wiki-goal-detection)
+ * [Robot Detection](#wiki-robot-detection)
+ * [Ball Detection](#wiki-ball-detection)
+ * [Field Feature Detection](#wiki-field-feature-detection)
+ * [Foot Detection and Avoidance](#wiki-foot-detection-and-avoidance)
+* [Code](#wiki-code)
+ * [Fovea Implementation](#wiki-fovea-implementation)
+ * [Useful Tips](#wiki-useful-tips)
 
 ## Infrastructure
 
 The Vision module begins by retrieving both the top and bottom camera images. If one of the images is not ready, the thread will wait until they are both ready. Two primary foveas are constructed from the raw images, one per camera, to form the basis of the vision pipeline. The top camera image is scaled down from 1280x960 (native camera resolution) to 160x120 whilst the bottom camera image is scaled down from 640x480 to 80x60.
 
-A detailed description of the vision infrastructure can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20110825-Carl.Chatfield-VisionFoveated.pdf).
+A detailed description of the vision infrastructure can be found [here].(http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20110825-Carl.Chatfield-VisionFoveated.pdf).
+This paper also includes a diagram of the infrastructure which may be useful. 
 
-### Fovea
+### Colour Calibration
 
-A fovea is used to represent a section of an image. It is a flexible class that provides a generic interface between images (or sub images) and the vision pipeline. Many of the vision algorithms are designed to be run on any fovea, allowing for maximal code reuse and cleanliness. A fovea can have colour and edge saliency data available. The colour saliency is generated from the colour calibration table and the edge saliency is generated from the grey scale version of the raw image. A fovea can be generated at, in theory, any resolution from native to anything lower.
-
-### Colour Histograms
-
-The colour histograms contain a count of the number of pixels of each colour for each row and column in a fovea. They are calculated once per fovea, reducing the amount of repetition across the vision pipeline.
+The Vision systems uses a static colour calibration system as calibrated through offnao. See [[Color Calibration]] for more information.
 
 ## Modules
 ### Field Edge Detection
@@ -36,35 +37,24 @@ If no field edge is detected, then we guess if the field edge is above or below 
 
 More details can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20100930-2010rUNSWiftTeamReport.pdf).
 
-
 ### Goal Detection
-Due to the rule change for 2015 Goal Detection has been updated to deal with White Goalposts, the goal detection algorithm makes use of only the top camera and performs a scan along the field edge from left to right as provided by Field Edge Detection, any white pixels along a set radius around the field edge mark the possibility of a goalpost intersecting the field edge and are stored as candidate left vertical edge of a goalpost. Each potential starting region is expanded downwards and towards the right to generate a bounded region that corresponds to a potential base of a goalpost(region that is under the field edge). 
 
-Using the width of the goalpost base a top edge is then estimated through knowing the ratio between the width and height of a post. Once a full goalpost candidate region is created, quality checks are performed to remove false positives involving the following criteria:
-
-* Strong edge along base of goalpost, strong edge along the left and right edge of goalpost
-* % of white within the candidate region
-* Ratio of goalpost above and below field edge
-* Amount of field below the candidate region
-
-In many cases the back support goal posts are also generated as candidate regions, these are culled out by checking the height difference between the larger(forward) and smaller(support) goalposts and the horizontal distance between them, if there is too large a difference in both these parameters the smaller goalpost is culled from the candidate region.
-
-The next step is to tune the bounding box and calculate a distance measurement to the goalpost. To calculate the distance to the goal we have 2 measurements, one using the kinematics-based distance to the pixel at the base of the post and one using the width of the post. The kinematics distance is generally more reliable than the width, however is very heavily influenced by the rock of the robot as it walks. Thus the kinematics distance measurements lose their accuracy significantly while walking. During this process, higher resolution foveas are used to more accurately detect the base and width of the post. Data from these measurements is used to fine tune the bounding box around the goal with more accurate measurements.
-
-The posts are then labelled as left / right and the data from the two cameras is merged and saved in the vision frame.
-
+No form of goal detection is currently present in the rUNSWift system.
 
 ### Robot Detection
 
-Robot detection uses breaks in the field edge as the basis for finding potential robots. A break in the field edge is when there aren't any green pixels along one section of the field edge. The assumption is that if there aren't green pixels there, some form of obstruction must be there.
+The 2017 Robot Detection uses the Colour Rois to find clusters of white in the top camera. A cluster is defined as any collection of regions that overlap or touch each other. The cluster's boundary box is then classified as the cluster's heightest point to its lowest and its furthest left and right values. 
 
-Each candidate region is examined more closely to determine where the top and the bottom of the obstruction are. Once the area is finalised, a bayesian machine learner is used to determine if a region contains part of a robot or not.
+These clusters have some rudimentary checks done on them to check size, percentage of area in them which is actually part of a colour roi, and its width to height ratio. Anything which is too small, does not have enough area covered by colour rois or is not taller than it is wide is discarded. Everything else is classified as a robot. 
 
-The next step is to attempt to find the jersey and identify which team the robot is from. If the team cannot be identified, the robot can still be detected, but is labelled as unknown team. Finally the robot arms and legs are merged into the primary robot region, since they often form independent regions either side of the main robot.
+This is a simple detector and as such it often will get other objects on the field that are large and white (i.e. goal posts). It also misses robots that have fallen over or are very close as these do not usually match the width to height ratio. However as we check percentage of white, field features do not tend to be falsely classified.
 
-More details can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20140831-Jaiden.Ashmore-RobotDetectionReport.pdf).
+Details on robot detection prior to 2017 can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20140831-Jaiden.Ashmore-RobotDetectionReport.pdf).
 
 ### Ball Detection
+
+**Outdated**
+
 Ball Detection runs in the primary bottom camera fovea first, and if it does not detect a ball there, is run on the primary top camera fovea. If the ball cannot be detected without prior knowledge, we then attempt to search areas we expect the ball to be in using outside information, such as team mate ball locations or previous ball locations.
 
 Ball Detection utilises colour histograms to determine points of interest that may contain a ball. It matches columns and rows that both contain orange and then examines those areas in a higher resolution fovea. The actual ball detection algorithm has two steps, finding the ball edges and then fitting a circle to those edges.
@@ -93,8 +83,31 @@ Matching higher order shapes involves combining primitive lines and circles into
 More details can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20110824-Sean.Harris-RansacVision.pdf).
 
 ### Foot Detection and Avoidance
-Foot Detection is used on the robot to detect opponents robots feet and avoid them when attempting to maneuver around a robot, thus reducing the total number of fall during the game. Foot detection and avoidance mostly occurs in a ball steal action. Foot detection works by scanning the bottom camera for edges and generating a set of points that occur at the edges. Given this set a series of algorithms are used to create a set of bounding boxes around a robots feet. 
 
-Initially straight edges are removed to avoid detecting lines as feet, following this points near a tall section of white in the image are kept and the rest are removed. This is done as supposedly a foot would be under a robot. Then only the lowest point at each x coordinate is kept as the feet should be at the bottom of the image. Given these final clusters of points around the robot's foot, the sets of points are averaged to a single point through bucketing. At each bucket a region is grown using a bfs through the non-green and non ball coloured pixels in the image. These regions are restricted in height and width, the regions are not able to grow into each-other as a 2D array of traversed points is kept globally.
+No form of foot detection is currently present in the rUNSWift system.
 
-When the region has finished growing its, max and min x, y points are used to define the bounding boxes for the feet. These bounding boxes are retrieved from the blackboard in the walk generator. A set of equations is used to determine if a given set of forward left and turn parameters will cause the robot to intersect with a bounding box. If this occurs the parameters are scaled until the do not fall within a box. These updated parameters are then used by the walk.
+## Code
+
+**Outdated**
+
+When making changes to the vision system it is useful to have an understanding of where things are in the code. 
+
+### Fovea Implementation
+Foveas are entirely self-contained so they are indexed from (0, 0) to (width, height). A FoveaT is created with a type T. Once asStruct is called it becomes a FoveaStruct and can no longer be modified.
+
+When creating a Fovea you must use the coordinates of the resolution you are going to. As downsampling always occurs from the native image it does not matter which coordinates you're coming from but what you are downsampling too. As of this writing (November 2016) it can take between 0.5ms and 2ms to create a Fovea.
+
+### Useful Tips
+All of the vision files are in robot/perception/vision. A lot of type definitions can also be found in robot/types. The processFrame function in Vision.cpp kickstarts most of the vision processes so it is a useful starting point. Apart from this the top level files are:
+* VisionAdapter.cpp and .hpp (this contains the tick() function for vision, a.k.a. what it does every cycle)
+* Vision.cpp and .hpp
+* Fovea.hpp and .tcc
+ 
+In order to add tools to offnao to debug, you need to change visionTab.cpp in utils/offnao/tabs. It is important to remember that the bottom camera image is attached to the bottom of the top camera image when passing coordinates in offnao. In other words the first pixel from the left halfway down the bottom camera image would be at (0, height of the top image + half the height of the bottom image) = (0, 1600). 
+
+Other useful files are:
+* Camera.cpp - lets you change camera settings
+* CameraToRR.cpp - converts image coordinates to robot relative coordinates
+* NaoCamera.cpp - is the camera driver
+* Yuv.cpp - given an array of type yuv, a column number, row number, and number of columns gives you raw yuv on original image
+* NNMC.cpp, .hpp and NNMCInline.hpp - contains colour calibration code

@@ -49,7 +49,7 @@ Multiple threads should never write to the same blackboard variable.  If two thr
 Note that reads of structures on the blackboard greater than 1-word in size, are not necessarily atomic, as the read may be interleaved with another thread's write.  An example is when reading from `blackboard->receiver.data`.
 
 ### Blackboard
-The [blackboard](../tree/master/robot/blackboard/) is a global variable where threads share information.  The blackboard is broken into sub-blackboards for each top-level module.  Each sub-blackboard is written to by its corresponding top-level module.  Variables on the blackboard should not contain pointers.  Adding a variable to the blackboard does not make it immediately accessible in offnao.  You have to manually archive / serialize it.
+The [blackboard](../tree/master/robot/blackboard/) is a global variable where threads share information.  The blackboard is broken into sub-blackboards for each top-level module.  Each sub-blackboard is written to by its corresponding top-level module.  Variables on the blackboard should not contain pointers.  Adding a variable to the blackboard does not make it immediately accessible in offnao.  You have to manually archive / [serialize](https://github.com/UNSWComputing/rUNSWift/wiki/Serialization) it.
 
 ### Logging
 We have a cout-like interface for recording log messages to a file.  For example:

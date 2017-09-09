@@ -1,19 +1,39 @@
 ## Summary
 
+* [Literature](#wiki-literature)
+* [Naosim](#wiki-naosim)
 * [Overview ](#wiki-overview)
 * [Actions](#wiki-actions)
- * [Static Actions](#wiki-static-actions)
- * [Dynamic Actions](#wiki-dynamic-actions)
- * [Actions + Python](#wiki-actions--python)
+  * [Static Actions](#wiki-static-actions)
+  * [Dynamic Actions](#wiki-dynamic-actions)
+  * [Actions + Python](#wiki-actions--python)
 * [Kinematics](#wiki-kinematics)
- * [Forward Kinematics](#wiki-forward-kinematics)
- * [Inverse Kinematics](#wiki-inverse-kinematics)
+  * [Forward Kinematics](#wiki-forward-kinematics)
+  * [Inverse Kinematics](#wiki-inverse-kinematics)
 * [Calibration](#wiki-calibration)
 * [Walk2014 Generator](#wiki-walk2014-generator)
 * [Kicks](#wiki-kicks)
 * [Walk Preprocessor](#wiki-walk-preprocessor)
- * [Motion Lineup](#wiki-motion-lineup)
- * [Turn Dribble](#wiki-turn-dribble)
+  * [Motion Lineup](#wiki-motion-lineup)
+  * [Turn Dribble](#wiki-turn-dribble)
+* [Safety Skill](https://github.com/UNSWComputing/rUNSWift/wiki/SafetySkill)
+
+## Literature 
+
+The most relevant report to motion currently is: [rUNSWift Walk2014 Report](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20140930-Bernhard.Hengst-Walk2014Report.pdf) (Hengst, 2014)
+
+Other reports that include motion concepts to varying degrees:
+* [Learning to Control a Biped with Feet](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20141113-HengstLangeWhite-Humanoids2011Paper31.pdf) (Hengst, Lange, White, 2011)
+* [Humanoid Omni-directional Locomotion](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20111010-Brock.White-OmniDirectionalLocomotion.pdf) (White, 2011)
+* [Dynamic Omnidirectional Kicks on Humanoid Robots](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20120824-Belinda.Teh-OmniDirectionalKicks.pdf) (Teh, 2012)
+* [Reinforcement Learning of Bipedal Lateral Behaviour and
+Stability Control with Ankle-Roll Activation](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20130000-Bernhard.Hengst-RLLateralStability-CLAWAR13.pdf) (Hengst, 2013)
+* [Bipedal walk and goalie behaviour in Robocup SPL](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20130108-Roger.Liu-WalkAndGoalie.pdf) (Liu, 2013)
+* [rUNSWift Robocup SPL 2013 Special Project A Report](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20130817-Dan.Padiha-WalkStabilisation-Behaviours-DropIn.pdf) (Padilha, 2013)
+
+## Naosim
+
+Naosim is a simulator developed by Bernhard Hengst that presents a physically accurate model of nao in a simulated environment. The physics of both the nao and this environment can be interacted with for purposes of testing and observation. Installation instructions can be found [here](https://github.com/UNSWComputing/rUNSWift/wiki/Naosim-installation).
 
 ## Overview
 
@@ -56,13 +76,15 @@ $ 0  0  0   0   0   0   0   0  0.75 0.75 0.75 0.75 0.75 0.75 0.75 0.75 0.75 0.75
 
 The first line typically starts with a comment to remember the order in which joint values specified. The following lines then specify the joint values for each of those joints in degrees. For the range limit for each joint, check utils/body.hpp or the Aldebaran documentation. (If they differ, please update body.hpp).
 
+![Nao Joints](http://doc.aldebaran.com/2-1/_images/hardware_jointname.jpg)
+
 By default the stiffness of each of the joints is set to 1. However, if desired, each joint values line can be followed by a stiffness line to change the power of the motors. Stiffness settings range from 0 to 1, where 0 is no power to the motor and 1 is full power to the motor. Stiffness can also be set to -1 to turn the motor off. 
 
 `#`: the rest of the line is a comment
 
 `HY HP LSP etc`: the name of a joint, eg Head Pitch, Head Yaw, etc
 
-`DUR`: duration of the interpolation to the specified joint values. not applicable in stiffness lines.
+`DUR`: duration of the interpolation to the specified joint values in milliseconds. not applicable in stiffness lines.
 
 `$`: this line specifies stiffness. $ needs to be at the very start of the line.
 
@@ -76,7 +98,7 @@ Dynamic actions are for more complicated movements, such as the walk and kicks. 
 
 ### Actions + Python
 
-To add a new action into the Python code, you'll need to add to the python wrapping of ActionCommand in `$RUNSWIFT_CHECKOUT_DIR/robot/python/wrappers/ActionCommand_wrap.cpp`. (See line 59 for ActionTypes)
+To add a new action into the Python code, you'll need to add to the python wrapping of ActionCommand in `$RUNSWIFT_CHECKOUT_DIR/robot/perception/behaviour/python/wrappers/ActionCommand_wrap.cpp`. (See line 66 for ActionTypes)
 
 Then add it to `$RUNSWIFT_CHECKOUT_DIR/image/home/nao/data/behaviours/actioncommand.py`. For example here is the one for walk on line 12:
 ```python
@@ -118,37 +140,7 @@ Note that body lean (as detected from IMU) is also applied when converting into 
 Both Kinematic Transforms and Iterative Inverse Kinematics for turning the feet can be found at the very bottom of Walk2014.cpp. They were copied from the symbolic Matlab solution and of the kinematic chain and iterative inverse method. Reference to the original work can be found in the [2010 team report] (http://cgi.cse.unsw.edu.au/%7Erobocup/2010site/reports/report2010.pdf), Chapter 6. 
 
 ## Calibration
-
-To calibrate the IMU sensors of the robot:
-* run: runswift -s MotionCalibrate
-* stiff body and stand robot on flat surface
-* connect offnao to robot and go to sensor tab
-* copy values from: InertialSensor/Gyr[X|Y], InertialSensor/Angle[X|Y]
-* paste values into \<robot-name\>.cfg under [touch], such as:
-<br>[touch]
-<br>gyrXOffset=2395
-<br>gyrYOffset=2395
-<br>angleXOffset=-1.7
-<br>angleYOffset=3.7
-* to test changes, run: runswift -s StandStraight
-* go to graph tab on offnao and see if angleX/angleY read approximately 0.
-
-To calibrate camera and joint offsets, see the CameraPose tab of offnao
-* run: runswift
-* stiff body and place on penalty spot facing opposite goals
-* run: offnao
-* switch to CameraPose tab & follow instructions
-* copy values into \<robot-name\>.cfg under [kinematics], such as:
-<br>[kinematics]
-<br>cameraYawBottom=0
-<br>cameraPitchBottom=3.2
-<br>cameraRollBottom=0.75
-<br>cameraYawTop=0
-<br>cameraPitchTop=0.4
-<br>cameraRollTop=-0.85
-<br>bodyPitch=3.5
-
-Config files can be found in `$RUNSWIFT_CHECKOUT_DIR/image/home/nao/data/configs`
+Please see the [Kinematics Calibration](https://github.com/UNSWComputing/rUNSWift/wiki/Kinematics-Calibration) page.
 
 ## Walk2014 Generator
 Walk2014 addresses shortcomings in the walk first developed in 2010, i.e.
@@ -185,13 +177,18 @@ The walk has been calibrated so that forward, left and turn will move the real r
 ### Jab-Kick 
 The Jab-Kick is a forward jab with either the left or right foot while it is the swing-foot. The robot must be walking for the kick to activate. It is intended to be used while pacing on the spot and will only be effective if the ball is very close to the kick-foot. To invoke use actioncommand.jabKick(forward, left, turn, power, foot). Default is actioncommand.jabKick() which sets forward = 1, left = 0, turn = 0, power = .5, foot = body.Foot.LEFT. Power is size of jab where 1 represents the maximum accepted forward foot swing (i.e. walking at 300mm/sec).
 
-### Walk-Kick (under test)
-The Walk-Kick automatically adjusts the forward parameter when the robot is close to the ball so as to kick it reliably and with maximum force with the swing-foot. The robot must be walking for the kick to activate. To invoke use actioncommand.walkKick(forward, left, turn, power, foot). Power represents the fraction of max walking speed when walking into the ball. 
-
 ## Kicks
 The standard kick is also integrated into Walk2014Generator to make transitioning between the two as smooth as possible. It uses many of the same parameters and calculations. For example forward left and turn are still used to define the step size, but over the length of the kick period.
 
-The motion of the kick is defined in several phases. The back phase moves the foot backwards in preparation for the kick swing. It also moves the foot sideways depending on the position of the ball. This dynamic left movement helps reduce time spent lining up. The kick swing phase swings the foot forward into the ball. The power parameter is used at this stage to affect the period of the kick swing phase. A lower power increases the period, thereby slowing down the kick foot and reducing the distance travelled by the ball. The follow through phase holds and stabilises at the end of the kick swing. The end phase returns the foot back to the zero position.
+The motion of the kick is defined in several phases:
+
+1. The back phase moves the foot backwards in preparation for the kick swing. It also moves the foot sideways depending on the position of the ball. This dynamic left movement helps reduce time spent lining up. 
+
+2. The kick swing phase swings the foot forward into the ball. The power parameter is used at this stage to affect the period of the kick swing phase. A lower power increases the period, thereby slowing down the kick foot and reducing the distance travelled by the ball. 
+
+3. The follow through phase holds and stabilises at the end of the kick swing. 
+
+4. The end phase returns the foot back to the zero position.
 
 
 ## Walk Preprocessor

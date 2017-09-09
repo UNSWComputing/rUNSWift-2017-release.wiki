@@ -1,8 +1,13 @@
 # Localisation
 
-Our approach to localisation is a combination of two parts. The first is a distributed multi-modal Kalman filter, which is used for tracking the belief-state of the robot's position on the field. Observations of landmarks such as the goal posts, the centre circle, and the ball, are processed by the Kalman filter to track the robot's and ball pose. 
+Our approach to localisation is a combination of two parts. 
+
+The first is a distributed multi-modal Kalman filter, which is used for tracking the belief-state of the robot's position on the field. Observations of landmarks such as the centre circle, and the ball, are processed by the Kalman filter to track the robot's and ball pose. 
+
 The second is an approach based on Iterative Closest Point (ICP) for matching observed field lines to the field model. This finds the locally best matching pose of the robot that would match the observed field lines in the current frame. This update is then incorporated into the Kalman filter to refine out pose estimate.
-The overall Kalman filter algorithm used is heavily based on the 2006 rUNSWift localisation system, and a detailed description of this can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20060908-Oleg.Suchkov-Localisation.pdf) .The ICP field-line matching algorithm was developed in 2012 and a detailed report can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20120000-AndersonHunterHengst-ICPInspired-ICRA-2013-ICP.pdf).
+
+The overall Kalman filter algorithm used is heavily based on the 2006 rUNSWift localisation system, and a detailed description of this can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20060908-Oleg.Suchkov-Localisation.pdf).
+The ICP field-line matching algorithm was developed in 2012 and a detailed report can be found [here](http://cgi.cse.unsw.edu.au/~robocup/2014ChampionTeamPaperReports/20120000-AndersonHunterHengst-ICPInspired-ICRA-2013-ICP.pdf).
 
 ## Multi-Modal Kalman Filter
 
@@ -43,3 +48,35 @@ A potentially very useful improvement would be to treat our teammates as landmar
 Another area to investigate is how to better deal with the non-Gaussian nature of the uncertainty of observations and pose estimation. The Extended Kalman filter that we currently use does this using linearistation. However, there may be better approaches. One is to use an Unscented Kalman Filter. Another is to use the distribution of modes to better model the uncertainty of observations. This was done to some extent in the 2006 localisation system used by rUNSWift. Extra modes were generated when a single landmark was observed, offset from the current mode and with reduces weights. This better approximated the true uncertainty distribution of the observation.
 
 Lastly, there are a number of bugs in our current system that we did not get to the bottom of and simply worked around. For example, we sometime merge modes that should not be merged, producing an incorrect pose estimate. Time should be spent in the future to get to the bottom of these errors.
+
+## How do different vision updates affect localisation ~ Victor
+### Ball
+SimpleGaussian::uniModalVisionUpdate  
+SimpleGaussian::addBallMeasurement  
+
+At each vision update stage (Kalman filter), the ball measurement is used if only one ball is observed and the robot is not in Ready mode (I don't particularly agree with this. Seems to be an update with no correction ie. we don't know where the ball actually is so I'm not sure this update is beneficial). Only the top 5 observations are used, and balls rank posts, centre and penalty so it's unlikely this is used. All measurements are taken at face value (Don't consider certainties)  
+
+MultiGaussianDistribution::applyRemoteUpdate  
+SimpleGaussian::applyRemoteUpdate  
+
+Ball is used in the SharedGaussian update  
+Ball observations are used at face value  
+
+Ball is completely responsible for flipping players  
+TeamBallTracker::addTeammateObservation
+   teammateBallState[index].ballCertainty = 
+         BALL_CERTAINTY_DAMPING * teammateBallState[index].ballCertainty + 
+         (1.0 - BALL_CERTAINTY_DAMPING) * ballSeenFraction;
+
+NOTE: ballCertainty and ballSeenFraction are all defined and calculated within the localisation engine. Seems to be independent of vision certainty  
+
+TeamBallTracker::isModeFlipped  
+Goalie counts triple  
+
+
+"Flipping" takes the form of multiplying the weight of the mode by TEAMMATE_FLIP_WEIGHT (0.01)
+
+Not implemented:
+SimpleGaussian::goalieUpdateDisagrees
+
+### Posts
