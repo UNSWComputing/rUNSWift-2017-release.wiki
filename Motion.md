@@ -140,7 +140,7 @@ Note that body lean (as detected from IMU) is also applied when converting into 
 Both Kinematic Transforms and Iterative Inverse Kinematics for turning the feet can be found at the very bottom of Walk2014.cpp. They were copied from the symbolic Matlab solution and of the kinematic chain and iterative inverse method. Reference to the original work can be found in the [2010 team report] (http://cgi.cse.unsw.edu.au/%7Erobocup/2010site/reports/report2010.pdf), Chapter 6. 
 
 ## Calibration
-Please see the [Kinematics Calibration](https://github.com/UNSWComputing/rUNSWift/wiki/Kinematics-Calibration) page.
+Please see the [[Kinematics Calibration]] page.
 
 ## Walk2014 Generator
 Walk2014 addresses shortcomings in the walk first developed in 2010, i.e.
