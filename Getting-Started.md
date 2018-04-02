@@ -64,7 +64,7 @@ Get our repository and run the build script by copy and pasting the following:
     cd rUNSWift
     bin/build_setup.sh
 
-**NOTE: You will probably need a CSE login, or some other way to get the `LINUX_CTC_ZIP` file originally from Aldebaran into your rUNSWift/ctc directory.**
+**NOTE: You need to be inside the CSE firewall (recommended), or you will need to follow [[ Flashing a Nao ]] (advanced) to get the `LINUX_CTC_ZIP` file originally from Aldebaran into your `rUNSWift/ctc` directory.**
 
 This will:
  * Set up your .bashrc with some robocup environment variables.
